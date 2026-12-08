@@ -11,7 +11,7 @@
     } catch {}
   </script>
   <title>Controle de Migrações VoIP — 3CX para Yeastar</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -83,6 +83,7 @@
         <select id="filter-status">
           <option value="all">Todos os status</option>
           <option value="Não iniciado">Não iniciado</option>
+          <option value="Aguardando retorno do cliente">Aguardando retorno do cliente</option>
           <option value="VM criada">VM criada</option>
           <option value="Backup carregado no Yeastar">Backup carregado no Yeastar</option>
           <option value="Pronto para virada">Pronto para virada</option>
@@ -171,6 +172,7 @@
           <label for="field-status">Status *</label>
           <select id="field-status" required>
             <option value="Não iniciado">Não iniciado</option>
+            <option value="Aguardando retorno do cliente">Aguardando retorno do cliente</option>
             <option value="VM criada">VM criada</option>
             <option value="Backup carregado no Yeastar">Backup carregado no Yeastar</option>
             <option value="Pronto para virada">Pronto para virada</option>
@@ -226,6 +228,6 @@
     </form>
   </dialog>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

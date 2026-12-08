@@ -523,6 +523,11 @@ tbody tr:hover th {
   background: light-dark(#f8fafc, #1e293b);
 }
 
+.status-aguardando-cliente {
+  border-color: light-dark(#f97316, #ea580c);
+  background: light-dark(#ffedd5, #431407);
+}
+
 .status-vm-criada {
   border-color: light-dark(#fbbf24, #b45309);
   background: light-dark(#fef3c7, #451a03);

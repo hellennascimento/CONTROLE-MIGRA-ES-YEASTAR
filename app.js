@@ -11,6 +11,11 @@
       cssClass: "status-nao-iniciado",
     },
     {
+      value: "Aguardando retorno do cliente",
+      short: "Aguardando cliente",
+      cssClass: "status-aguardando-cliente",
+    },
+    {
       value: "VM criada",
       short: "VM criada",
       cssClass: "status-vm-criada",
