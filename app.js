@@ -352,24 +352,26 @@
 
   function getFilteredClients() {
     const q = filterSearch.trim().toLowerCase();
-    return clients.filter((c) => {
-      if (filterBatch !== "all" && c.batch !== filterBatch) return false;
-      if (filterStatus !== "all" && c.status !== filterStatus) return false;
-      if (!q) return true;
-      const haystack = [
-        c.name,
-        String(c.extensions ?? ""),
-        c.status,
-        c.url,
-        c.ipPrivate,
-        c.ipPublic,
-        c.notes,
-        c.deadline,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
+    return clients
+      .filter((c) => {
+        if (filterBatch !== "all" && c.batch !== filterBatch) return false;
+        if (filterStatus !== "all" && c.status !== filterStatus) return false;
+        if (!q) return true;
+        const haystack = [
+          c.name,
+          String(c.extensions ?? ""),
+          c.status,
+          c.url,
+          c.ipPrivate,
+          c.ipPublic,
+          c.notes,
+          c.deadline,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR", { sensitivity: "base" }));
   }
 
   function renderSummary() {
