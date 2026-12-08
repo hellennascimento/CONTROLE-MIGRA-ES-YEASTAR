@@ -35,6 +35,11 @@
       short: "Concluído",
       cssClass: "status-concluido",
     },
+    {
+      value: "Migração cancelada",
+      short: "Cancelada",
+      cssClass: "status-cancelada",
+    },
   ];
 
   const INITIAL_CLIENTS = [
@@ -74,7 +79,7 @@
       extensions: 20,
       batch: "2026",
       deadline: "31/12/2026",
-      status: "Não iniciado",
+      status: "Migração cancelada",
       url: "",
       ipPrivate: "",
       ipNetwork: "",

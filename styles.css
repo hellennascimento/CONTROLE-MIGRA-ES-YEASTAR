@@ -1,13 +1,13 @@
 :root {
   color-scheme: light dark;
 
-  --bg-light: #f4f6f9;
+  --bg-light: #e8f1fb;
   --bg-dark: #0f141c;
-  --surface-light: #ffffff;
+  --surface-light: #f4f9ff;
   --surface-dark: #18202c;
-  --surface-alt-light: #f8fafc;
+  --surface-alt-light: #e0ecfa;
   --surface-alt-dark: #1f2937;
-  --border-light: #e2e8f0;
+  --border-light: #c5daf2;
   --border-dark: #2d3748;
   --text-light: #0f172a;
   --text-dark: #f1f5f9;
@@ -546,6 +546,11 @@ tbody tr:hover th {
 .status-concluido {
   border-color: light-dark(#4ade80, #15803d);
   background: light-dark(#dcfce7, #052e16);
+}
+
+.status-cancelada {
+  border-color: light-dark(#f87171, #b91c1c);
+  background: light-dark(#fee2e2, #450a0a);
 }
 
 /* Network cell */
