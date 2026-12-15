@@ -293,8 +293,8 @@
     filterStatus: document.getElementById("filter-status"),
     btnClearFilters: document.getElementById("btn-clear-filters"),
     btnEmptyClear: document.getElementById("btn-empty-clear"),
-    tableCount: document.getElementById("table-count"),
-    activeTableWrapper: document.querySelector(".table-section:not(.completed-section) .table-wrapper"),
+    activeCount: document.getElementById("active-count"),
+    activeTableWrapper: document.querySelector(".table-section:not(.group-section) .table-wrapper"),
     tbody: document.getElementById("migrations-tbody"),
     completedSection: document.getElementById("completed-section"),
     completedCount: document.getElementById("completed-count"),
@@ -579,7 +579,7 @@
     const cancelledList = list.filter((c) => c.status === CANCELLED_STATUS);
 
     el.tbody.innerHTML = "";
-    el.tableCount.textContent = `Mostrando ${activeList.length} em andamento · ${completedList.length} concluídos · ${cancelledList.length} cancelados`;
+    el.activeCount.textContent = String(activeList.length);
     el.activeTableWrapper.hidden = activeList.length === 0;
     el.emptyState.hidden = activeList.length > 0 || completedList.length > 0 || cancelledList.length > 0;
 

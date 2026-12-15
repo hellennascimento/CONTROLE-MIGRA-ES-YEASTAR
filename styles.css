@@ -416,6 +416,24 @@ textarea:focus {
   padding-inline: 0.25rem;
 }
 
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.active-count {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;

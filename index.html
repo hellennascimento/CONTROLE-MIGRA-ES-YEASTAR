@@ -11,7 +11,7 @@
     } catch {}
   </script>
   <title>Controle de Migrações VoIP — 3CX para Yeastar</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -99,7 +99,10 @@
     <!-- Tabela Responsiva -->
     <section class="table-section">
       <div class="table-meta">
-        <span id="table-count" class="muted">Mostrando 0 clientes</span>
+        <div class="section-heading">
+          <h2 class="section-title">Migrações em andamento ou pendentes</h2>
+          <span id="active-count" class="group-count active-count">0</span>
+        </div>
         <button type="button" id="btn-reset-data" class="btn-link danger">Restaurar lista inicial</button>
       </div>
 
@@ -290,6 +293,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>
