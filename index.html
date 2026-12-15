@@ -11,7 +11,7 @@
     } catch {}
   </script>
   <title>Controle de Migrações VoIP — 3CX para Yeastar</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -132,11 +132,11 @@
     </section>
 
     <!-- Seção Separada de Concluídos -->
-    <section id="completed-section" class="table-section completed-section" aria-label="Clientes concluídos" hidden>
-      <details open class="completed-details">
-        <summary class="completed-summary">
-          <span class="completed-title">Concluídos — Cliente migrado e relatórios e gravações salvos</span>
-          <span id="completed-count" class="completed-count">0</span>
+    <section id="completed-section" class="table-section group-section completed-section" aria-label="Clientes concluídos" hidden>
+      <details open class="group-details">
+        <summary class="group-summary">
+          <span class="group-title">Concluídos — Cliente migrado e relatórios e gravações salvos</span>
+          <span id="completed-count" class="group-count">0</span>
         </summary>
         <div tabindex="0" role="region" aria-labelledby="completed-table-caption" class="table-wrapper">
           <table id="completed-table">
@@ -155,6 +155,37 @@
               </tr>
             </thead>
             <tbody id="completed-tbody">
+              <!-- Linhas renderizadas via JS -->
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Seção Separada de Canceladas -->
+    <section id="cancelled-section" class="table-section group-section cancelled-section" aria-label="Migrações canceladas" hidden>
+      <details open class="group-details">
+        <summary class="group-summary">
+          <span class="group-title">Migração cancelada</span>
+          <span id="cancelled-count" class="group-count">0</span>
+        </summary>
+        <div tabindex="0" role="region" aria-labelledby="cancelled-table-caption" class="table-wrapper">
+          <table id="cancelled-table">
+            <caption id="cancelled-table-caption" class="visually-hidden">
+              Lista de clientes com migração cancelada
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">Ramais</th>
+                <th scope="col">Prazo / Lote</th>
+                <th scope="col">Status da Migração</th>
+                <th scope="col">Acesso &amp; Rede Yeastar</th>
+                <th scope="col">Observações</th>
+                <th scope="col" class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="cancelled-tbody">
               <!-- Linhas renderizadas via JS -->
             </tbody>
           </table>
@@ -259,6 +290,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>

@@ -601,16 +601,12 @@ tbody tr:hover th {
   color: var(--muted);
 }
 
-.completed-section {
-  border-color: light-dark(#86efac, #166534);
-}
-
-.completed-details {
+.group-details {
   display: grid;
   gap: 0.75rem;
 }
 
-.completed-summary {
+.group-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -622,27 +618,52 @@ tbody tr:hover th {
   padding: 0.25rem;
 }
 
-.completed-summary::-webkit-details-marker {
+.group-summary::-webkit-details-marker {
   display: none;
 }
 
-.completed-title::before {
+.group-title::before {
   content: "▾ ";
-  color: light-dark(#15803d, #4ade80);
 }
 
-.completed-details:not([open]) .completed-title::before {
+.group-details:not([open]) .group-title::before {
   content: "▸ ";
 }
 
-.completed-count {
+.group-count {
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.18rem 0.6rem;
   border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.completed-section {
+  border-color: light-dark(#86efac, #166534);
+}
+
+.completed-section .group-title::before {
+  color: light-dark(#15803d, #4ade80);
+}
+
+.completed-section .group-count {
   background: light-dark(#dcfce7, #052e16);
   color: light-dark(#166534, #86efac);
-  border: 1px solid light-dark(#86efac, #166534);
+  border-color: light-dark(#86efac, #166534);
+}
+
+.cancelled-section {
+  border-color: light-dark(#fca5a5, #991b1b);
+}
+
+.cancelled-section .group-title::before {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.cancelled-section .group-count {
+  background: light-dark(#fee2e2, #450a0a);
+  color: light-dark(#991b1b, #fca5a5);
+  border-color: light-dark(#fca5a5, #991b1b);
 }
 
 /* Responsive stacked layout via @container */

@@ -4,6 +4,7 @@
   const STORAGE_KEY = "voip-migrations-3cx-yeastar-v1";
   const THEME_STORAGE_KEY = "voip-color-scheme";
   const COMPLETED_STATUS = "Cliente migrado e relatórios e gravações salvos (concluído)";
+  const CANCELLED_STATUS = "Migração cancelada";
 
   const STATUS_LIST = [
     {
@@ -298,6 +299,9 @@
     completedSection: document.getElementById("completed-section"),
     completedCount: document.getElementById("completed-count"),
     completedTbody: document.getElementById("completed-tbody"),
+    cancelledSection: document.getElementById("cancelled-section"),
+    cancelledCount: document.getElementById("cancelled-count"),
+    cancelledTbody: document.getElementById("cancelled-tbody"),
     emptyState: document.getElementById("empty-state"),
     saveIndicator: document.getElementById("save-indicator"),
     btnNewClient: document.getElementById("btn-new-client"),
@@ -559,27 +563,32 @@
     return tr;
   }
 
+  function renderGroupSection(sectionEl, countEl, tbodyEl, items) {
+    tbodyEl.innerHTML = "";
+    sectionEl.hidden = items.length === 0;
+    countEl.textContent = String(items.length);
+    for (const client of items) {
+      tbodyEl.appendChild(createClientRow(client));
+    }
+  }
+
   function renderTable() {
     const list = getFilteredClients();
-    const activeList = list.filter((c) => c.status !== COMPLETED_STATUS);
+    const activeList = list.filter((c) => c.status !== COMPLETED_STATUS && c.status !== CANCELLED_STATUS);
     const completedList = list.filter((c) => c.status === COMPLETED_STATUS);
+    const cancelledList = list.filter((c) => c.status === CANCELLED_STATUS);
 
     el.tbody.innerHTML = "";
-    el.completedTbody.innerHTML = "";
-
-    el.tableCount.textContent = `Mostrando ${activeList.length} em andamento · ${completedList.length} concluídos`;
+    el.tableCount.textContent = `Mostrando ${activeList.length} em andamento · ${completedList.length} concluídos · ${cancelledList.length} cancelados`;
     el.activeTableWrapper.hidden = activeList.length === 0;
-    el.emptyState.hidden = activeList.length > 0 || completedList.length > 0;
+    el.emptyState.hidden = activeList.length > 0 || completedList.length > 0 || cancelledList.length > 0;
 
     for (const client of activeList) {
       el.tbody.appendChild(createClientRow(client));
     }
 
-    el.completedSection.hidden = completedList.length === 0;
-    el.completedCount.textContent = String(completedList.length);
-    for (const client of completedList) {
-      el.completedTbody.appendChild(createClientRow(client));
-    }
+    renderGroupSection(el.completedSection, el.completedCount, el.completedTbody, completedList);
+    renderGroupSection(el.cancelledSection, el.cancelledCount, el.cancelledTbody, cancelledList);
   }
 
   function renderAll() {
