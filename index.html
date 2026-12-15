@@ -11,7 +11,7 @@
     } catch {}
   </script>
   <title>Controle de Migrações VoIP — 3CX para Yeastar</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -130,6 +130,37 @@
         <button type="button" id="btn-empty-clear" class="btn btn-secondary">Mostrar todos</button>
       </div>
     </section>
+
+    <!-- Seção Separada de Concluídos -->
+    <section id="completed-section" class="table-section completed-section" aria-label="Clientes concluídos" hidden>
+      <details open class="completed-details">
+        <summary class="completed-summary">
+          <span class="completed-title">Concluídos — Cliente migrado e relatórios e gravações salvos</span>
+          <span id="completed-count" class="completed-count">0</span>
+        </summary>
+        <div tabindex="0" role="region" aria-labelledby="completed-table-caption" class="table-wrapper">
+          <table id="completed-table">
+            <caption id="completed-table-caption" class="visually-hidden">
+              Lista de clientes com migração concluída e relatórios e gravações salvos
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">Ramais</th>
+                <th scope="col">Prazo / Lote</th>
+                <th scope="col">Status da Migração</th>
+                <th scope="col">Acesso &amp; Rede Yeastar</th>
+                <th scope="col">Observações</th>
+                <th scope="col" class="col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="completed-tbody">
+              <!-- Linhas renderizadas via JS -->
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
   </main>
 
   <!-- Modal de Criação / Edição Completa -->
@@ -228,6 +259,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

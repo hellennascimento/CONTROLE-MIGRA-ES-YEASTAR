@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "voip-migrations-3cx-yeastar-v1";
   const THEME_STORAGE_KEY = "voip-color-scheme";
+  const COMPLETED_STATUS = "Cliente migrado e relatórios e gravações salvos (concluído)";
 
   const STATUS_LIST = [
     {
@@ -292,7 +293,11 @@
     btnClearFilters: document.getElementById("btn-clear-filters"),
     btnEmptyClear: document.getElementById("btn-empty-clear"),
     tableCount: document.getElementById("table-count"),
+    activeTableWrapper: document.querySelector(".table-section:not(.completed-section) .table-wrapper"),
     tbody: document.getElementById("migrations-tbody"),
+    completedSection: document.getElementById("completed-section"),
+    completedCount: document.getElementById("completed-count"),
+    completedTbody: document.getElementById("completed-tbody"),
     emptyState: document.getElementById("empty-state"),
     saveIndicator: document.getElementById("save-indicator"),
     btnNewClient: document.getElementById("btn-new-client"),
@@ -438,128 +443,142 @@
     return btn;
   }
 
+  function createClientRow(client) {
+    const tr = document.createElement("tr");
+
+    // 1. Cliente (row header)
+    const th = document.createElement("th");
+    th.scope = "row";
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "client-name";
+    nameSpan.textContent = client.name;
+    th.appendChild(nameSpan);
+    tr.appendChild(th);
+
+    // 2. Ramais
+    const tdExt = document.createElement("td");
+    const extBadge = document.createElement("span");
+    extBadge.className = "badge-ext";
+    extBadge.textContent = client.extensions ? `${client.extensions}` : "—";
+    tdExt.appendChild(extBadge);
+    tr.appendChild(tdExt);
+
+    // 3. Prazo / Lote
+    const tdBatch = document.createElement("td");
+    const batchPill = document.createElement("span");
+    batchPill.className = "batch-pill";
+    batchPill.textContent = client.batch === "2027" ? "2027" : "Até 31/12/2026";
+    tdBatch.appendChild(batchPill);
+    if (client.deadline) {
+      const dl = document.createElement("span");
+      dl.className = "deadline-text";
+      dl.textContent = client.deadline;
+      tdBatch.appendChild(dl);
+    }
+    tr.appendChild(tdBatch);
+
+    // 4. Status
+    const tdStatus = document.createElement("td");
+    const select = document.createElement("select");
+    const meta = getStatusMeta(client.status);
+    select.className = `status-select ${meta.cssClass}`;
+    select.setAttribute("aria-label", `Status de ${client.name}`);
+    for (const st of STATUS_LIST) {
+      const opt = document.createElement("option");
+      opt.value = st.value;
+      opt.textContent = st.value;
+      if (st.value === client.status) opt.selected = true;
+      select.appendChild(opt);
+    }
+    select.addEventListener("change", (e) => {
+      client.status = e.target.value;
+      saveClients("Status atualizado");
+      renderAll();
+    });
+    tdStatus.appendChild(select);
+    tr.appendChild(tdStatus);
+
+    // 5. Acesso & Rede
+    const tdNet = document.createElement("td");
+    const netBox = document.createElement("div");
+    netBox.className = "net-info";
+
+    if (client.url) {
+      const link = document.createElement("a");
+      link.className = "net-link";
+      link.href = client.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = client.url;
+      netBox.appendChild(link);
+    }
+
+    const ipParts = [];
+    if (client.ipPrivate) ipParts.push(`VM: ${client.ipPrivate}`);
+    if (client.ipPublic) ipParts.push(`Púb: ${client.ipPublic}`);
+    if (ipParts.length > 0) {
+      const ips = document.createElement("span");
+      ips.className = "net-ips";
+      ips.textContent = ipParts.join(" · ");
+      netBox.appendChild(ips);
+    } else if (!client.url) {
+      const emptyNet = document.createElement("span");
+      emptyNet.className = "muted";
+      emptyNet.textContent = "VM pendente";
+      netBox.appendChild(emptyNet);
+    }
+    tdNet.appendChild(netBox);
+    tr.appendChild(tdNet);
+
+    // 6. Observações (edição inline)
+    const tdNotes = document.createElement("td");
+    const notesArea = document.createElement("textarea");
+    notesArea.className = "notes-input";
+    notesArea.rows = 2;
+    notesArea.placeholder = "Adicionar observação...";
+    notesArea.setAttribute("aria-label", `Observações de ${client.name}`);
+    notesArea.value = client.notes || "";
+    notesArea.addEventListener("change", (e) => {
+      client.notes = e.target.value.trim();
+      saveClients("Observação salva");
+    });
+    tdNotes.appendChild(notesArea);
+    tr.appendChild(tdNotes);
+
+    // 7. Ações
+    const tdActions = document.createElement("td");
+    tdActions.className = "col-actions";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn btn-secondary";
+    editBtn.textContent = "Editar";
+    editBtn.addEventListener("click", () => openEditDialog(client.id));
+    tdActions.appendChild(editBtn);
+    tr.appendChild(tdActions);
+
+    return tr;
+  }
+
   function renderTable() {
     const list = getFilteredClients();
+    const activeList = list.filter((c) => c.status !== COMPLETED_STATUS);
+    const completedList = list.filter((c) => c.status === COMPLETED_STATUS);
+
     el.tbody.innerHTML = "";
-    el.tableCount.textContent = `Mostrando ${list.length} de ${clients.length} clientes`;
-    el.emptyState.hidden = list.length > 0;
+    el.completedTbody.innerHTML = "";
 
-    for (const client of list) {
-      const tr = document.createElement("tr");
+    el.tableCount.textContent = `Mostrando ${activeList.length} em andamento · ${completedList.length} concluídos`;
+    el.activeTableWrapper.hidden = activeList.length === 0;
+    el.emptyState.hidden = activeList.length > 0 || completedList.length > 0;
 
-      // 1. Cliente (row header)
-      const th = document.createElement("th");
-      th.scope = "row";
-      const nameSpan = document.createElement("span");
-      nameSpan.className = "client-name";
-      nameSpan.textContent = client.name;
-      th.appendChild(nameSpan);
-      tr.appendChild(th);
+    for (const client of activeList) {
+      el.tbody.appendChild(createClientRow(client));
+    }
 
-      // 2. Ramais
-      const tdExt = document.createElement("td");
-      const extBadge = document.createElement("span");
-      extBadge.className = "badge-ext";
-      extBadge.textContent = client.extensions ? `${client.extensions}` : "—";
-      tdExt.appendChild(extBadge);
-      tr.appendChild(tdExt);
-
-      // 3. Prazo / Lote
-      const tdBatch = document.createElement("td");
-      const batchPill = document.createElement("span");
-      batchPill.className = "batch-pill";
-      batchPill.textContent = client.batch === "2027" ? "2027" : "Até 31/12/2026";
-      tdBatch.appendChild(batchPill);
-      if (client.deadline) {
-        const dl = document.createElement("span");
-        dl.className = "deadline-text";
-        dl.textContent = client.deadline;
-        tdBatch.appendChild(dl);
-      }
-      tr.appendChild(tdBatch);
-
-      // 4. Status
-      const tdStatus = document.createElement("td");
-      const select = document.createElement("select");
-      const meta = getStatusMeta(client.status);
-      select.className = `status-select ${meta.cssClass}`;
-      select.setAttribute("aria-label", `Status de ${client.name}`);
-      for (const st of STATUS_LIST) {
-        const opt = document.createElement("option");
-        opt.value = st.value;
-        opt.textContent = st.value;
-        if (st.value === client.status) opt.selected = true;
-        select.appendChild(opt);
-      }
-      select.addEventListener("change", (e) => {
-        client.status = e.target.value;
-        const newMeta = getStatusMeta(client.status);
-        select.className = `status-select ${newMeta.cssClass}`;
-        saveClients("Status atualizado");
-        renderSummary();
-      });
-      tdStatus.appendChild(select);
-      tr.appendChild(tdStatus);
-
-      // 5. Acesso & Rede
-      const tdNet = document.createElement("td");
-      const netBox = document.createElement("div");
-      netBox.className = "net-info";
-
-      if (client.url) {
-        const link = document.createElement("a");
-        link.className = "net-link";
-        link.href = client.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = client.url;
-        netBox.appendChild(link);
-      }
-
-      const ipParts = [];
-      if (client.ipPrivate) ipParts.push(`VM: ${client.ipPrivate}`);
-      if (client.ipPublic) ipParts.push(`Púb: ${client.ipPublic}`);
-      if (ipParts.length > 0) {
-        const ips = document.createElement("span");
-        ips.className = "net-ips";
-        ips.textContent = ipParts.join(" · ");
-        netBox.appendChild(ips);
-      } else if (!client.url) {
-        const emptyNet = document.createElement("span");
-        emptyNet.className = "muted";
-        emptyNet.textContent = "VM pendente";
-        netBox.appendChild(emptyNet);
-      }
-      tdNet.appendChild(netBox);
-      tr.appendChild(tdNet);
-
-      // 6. Observações (edição inline)
-      const tdNotes = document.createElement("td");
-      const notesArea = document.createElement("textarea");
-      notesArea.className = "notes-input";
-      notesArea.rows = 2;
-      notesArea.placeholder = "Adicionar observação...";
-      notesArea.setAttribute("aria-label", `Observações de ${client.name}`);
-      notesArea.value = client.notes || "";
-      notesArea.addEventListener("change", (e) => {
-        client.notes = e.target.value.trim();
-        saveClients("Observação salva");
-      });
-      tdNotes.appendChild(notesArea);
-      tr.appendChild(tdNotes);
-
-      // 7. Ações
-      const tdActions = document.createElement("td");
-      tdActions.className = "col-actions";
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "btn btn-secondary";
-      editBtn.textContent = "Editar";
-      editBtn.addEventListener("click", () => openEditDialog(client.id));
-      tdActions.appendChild(editBtn);
-      tr.appendChild(tdActions);
-
-      el.tbody.appendChild(tr);
+    el.completedSection.hidden = completedList.length === 0;
+    el.completedCount.textContent = String(completedList.length);
+    for (const client of completedList) {
+      el.completedTbody.appendChild(createClientRow(client));
     }
   }
 

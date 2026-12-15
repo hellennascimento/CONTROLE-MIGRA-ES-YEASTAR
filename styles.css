@@ -601,6 +601,50 @@ tbody tr:hover th {
   color: var(--muted);
 }
 
+.completed-section {
+  border-color: light-dark(#86efac, #166534);
+}
+
+.completed-details {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.completed-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  list-style: none;
+  padding: 0.25rem;
+}
+
+.completed-summary::-webkit-details-marker {
+  display: none;
+}
+
+.completed-title::before {
+  content: "▾ ";
+  color: light-dark(#15803d, #4ade80);
+}
+
+.completed-details:not([open]) .completed-title::before {
+  content: "▸ ";
+}
+
+.completed-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: light-dark(#dcfce7, #052e16);
+  color: light-dark(#166534, #86efac);
+  border: 1px solid light-dark(#86efac, #166534);
+}
+
 /* Responsive stacked layout via @container */
 @container (width < 720px) {
   table,
