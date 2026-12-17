@@ -177,7 +177,7 @@
     "mask": "",
     "gateway": "",
     "ipPublic": "",
-    "notes": ""
+    "notes": "salvar relatórios e testar transferencia entre ramais"
   },
   {
     "id": "kf-contabilidade",
@@ -185,7 +185,7 @@
     "extensions": 18,
     "batch": "2026",
     "deadline": "31/12/2026",
-    "status": "Não iniciado",
+    "status": "Aguardando retorno do cliente",
     "url": "",
     "ipPrivate": "",
     "ipNetwork": "",
