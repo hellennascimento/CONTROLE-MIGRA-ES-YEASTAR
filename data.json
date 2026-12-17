@@ -65,7 +65,7 @@
     "extensions": 24,
     "batch": "2026",
     "deadline": "31/12/2026",
-    "status": "VM criada",
+    "status": "Pronto para virada",
     "url": "https://10.100.2.42:8085/",
     "ipPrivate": "10.100.2.42",
     "ipNetwork": "10.100.2.40",
