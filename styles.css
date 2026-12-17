@@ -183,6 +183,29 @@ body {
   border: 1px solid var(--border);
 }
 
+.save-indicator.pending {
+  color: light-dark(#9a3412, #fdba74);
+  background: light-dark(#ffedd5, #431407);
+  border-color: light-dark(#fb923c, #c2410c);
+}
+
+.save-indicator.synced {
+  color: light-dark(#166534, #86efac);
+  background: light-dark(#dcfce7, #052e16);
+  border-color: light-dark(#86efac, #166534);
+}
+
+.btn-cloud {
+  background: light-dark(#0f766e, #14b8a6);
+  color: light-dark(#ffffff, #042f2e);
+}
+
+.sync-help {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

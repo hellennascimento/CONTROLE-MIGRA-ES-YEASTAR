@@ -11,7 +11,7 @@
     } catch {}
   </script>
   <title>Controle de Migrações VoIP — 3CX para Yeastar</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -25,7 +25,9 @@
       </div>
 
       <div class="topbar-actions">
-        <span id="save-indicator" class="save-indicator" aria-live="polite">Salvo no navegador</span>
+        <span id="save-indicator" class="save-indicator" aria-live="polite">Carregando...</span>
+        <button type="button" id="btn-sync-github" class="btn btn-cloud">☁️ Salvar na Nuvem</button>
+        <button type="button" id="btn-config-github" class="btn btn-ghost btn-icon" aria-label="Configurar sincronização GitHub" title="Configurar sincronização GitHub">⚙️</button>
         <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Alternar tema claro/escuro" title="Alternar tema">
           <span class="theme-icon-light" aria-hidden="true">☀️</span>
           <span class="theme-icon-dark" aria-hidden="true">🌙</span>
@@ -293,6 +295,63 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=7" defer></script>
+  <!-- Modal de Configuração da Nuvem (GitHub) -->
+  <dialog id="sync-dialog" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="dialog-header">
+      <h1 id="sync-dialog-title">Sincronização na Nuvem (GitHub)</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-icon" aria-label="Fechar janela">✕</button>
+      </form>
+    </div>
+
+    <form id="sync-form" class="dialog-form">
+      <p class="sync-help">
+        Configure uma vez neste navegador para salvar suas alterações direto no <code>data.json</code> do repositório GitHub e acessar os mesmos dados de qualquer lugar.
+      </p>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="sync-owner">Usuário / Organização GitHub *</label>
+          <input type="text" id="sync-owner" required placeholder="Ex: seu-usuario">
+        </div>
+
+        <div class="form-field">
+          <label for="sync-repo">Repositório *</label>
+          <input type="text" id="sync-repo" required placeholder="CONTROLE-MIGRA-ES-YEASTAR">
+        </div>
+
+        <div class="form-field">
+          <label for="sync-branch">Branch *</label>
+          <input type="text" id="sync-branch" required value="main">
+        </div>
+
+        <div class="form-field">
+          <label for="sync-auto">Envio automático</label>
+          <select id="sync-auto">
+            <option value="manual">Manual (clicar em "Salvar na Nuvem")</option>
+            <option value="auto">Automático após cada alteração</option>
+          </select>
+        </div>
+
+        <div class="form-field span-2">
+          <label for="sync-token">Token de Acesso (Fine-grained PAT) *</label>
+          <input type="password" id="sync-token" required autocomplete="off" placeholder="github_pat_...">
+          <span class="muted">
+            No GitHub: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong> → selecione o repositório e dê permissão <strong>Contents: Read and write</strong>.
+          </span>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="btn-sync-disconnect" class="btn btn-danger-outline">Desconectar</button>
+        <div class="dialog-footer-right">
+          <button type="button" id="btn-sync-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar configuração</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>

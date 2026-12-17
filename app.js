@@ -3,6 +3,8 @@
 
   const STORAGE_KEY = "voip-migrations-3cx-yeastar-v1";
   const THEME_STORAGE_KEY = "voip-color-scheme";
+  const SYNC_CONFIG_KEY = "voip-github-sync-config-v1";
+  const DIRTY_KEY = "voip-migrations-dirty-v1";
   const COMPLETED_STATUS = "Cliente migrado e relatórios e gravações salvos (concluído)";
   const CANCELLED_STATUS = "Migração cancelada";
 
@@ -304,6 +306,17 @@
     cancelledTbody: document.getElementById("cancelled-tbody"),
     emptyState: document.getElementById("empty-state"),
     saveIndicator: document.getElementById("save-indicator"),
+    btnSyncGithub: document.getElementById("btn-sync-github"),
+    btnConfigGithub: document.getElementById("btn-config-github"),
+    syncDialog: document.getElementById("sync-dialog"),
+    syncForm: document.getElementById("sync-form"),
+    syncOwner: document.getElementById("sync-owner"),
+    syncRepo: document.getElementById("sync-repo"),
+    syncBranch: document.getElementById("sync-branch"),
+    syncAuto: document.getElementById("sync-auto"),
+    syncToken: document.getElementById("sync-token"),
+    btnSyncDisconnect: document.getElementById("btn-sync-disconnect"),
+    btnSyncCancel: document.getElementById("btn-sync-cancel"),
     btnNewClient: document.getElementById("btn-new-client"),
     btnResetData: document.getElementById("btn-reset-data"),
     btnExportCsv: document.getElementById("btn-export-csv"),
@@ -345,14 +358,210 @@
     }
   }
 
-  function saveClients(message = "Salvo agora") {
+  let autoSyncTimer = null;
+
+  function detectGitHubRepoDefaults() {
+    const host = window.location.hostname || "";
+    const parts = (window.location.pathname || "").split("/").filter(Boolean);
+    if (host.endsWith(".github.io")) {
+      return {
+        owner: host.replace(".github.io", ""),
+        repo: parts[0] || "CONTROLE-MIGRA-ES-YEASTAR",
+        branch: "main",
+        auto: "manual",
+        token: "",
+      };
+    }
+    return {
+      owner: "",
+      repo: "CONTROLE-MIGRA-ES-YEASTAR",
+      branch: "main",
+      auto: "manual",
+      token: "",
+    };
+  }
+
+  function loadSyncConfig() {
+    const defaults = detectGitHubRepoDefaults();
+    try {
+      const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+      if (!raw) return defaults;
+      return { ...defaults, ...JSON.parse(raw) };
+    } catch {
+      return defaults;
+    }
+  }
+
+  function setSaveStatus(text, stateClass = "") {
+    el.saveIndicator.textContent = text;
+    el.saveIndicator.className = stateClass ? `save-indicator ${stateClass}` : "save-indicator";
+  }
+
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin);
+  }
+
+  function fromBase64Utf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function saveClients(message = "Salvo localmente") {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-      const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      el.saveIndicator.textContent = `${message} (${now})`;
+      localStorage.setItem(DIRTY_KEY, "1");
     } catch {
-      el.saveIndicator.textContent = "Não foi possível salvar localmente";
+      setSaveStatus("Erro ao salvar localmente", "pending");
+      return;
     }
+
+    const cfg = loadSyncConfig();
+    if (cfg.token && cfg.auto === "auto") {
+      setSaveStatus("Salvando na Nuvem...", "pending");
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        syncToGitHub({ silent: true });
+      }, 1200);
+    } else if (cfg.token) {
+      setSaveStatus(`${message} · Clique em Salvar na Nuvem`, "pending");
+    } else {
+      setSaveStatus(`${message} · Salvo só neste PC`, "pending");
+    }
+  }
+
+  async function loadFromCloud() {
+    const isDirty = localStorage.getItem(DIRTY_KEY) === "1";
+    const cfg = loadSyncConfig();
+
+    if (isDirty) {
+      setSaveStatus(
+        cfg.token ? "Alterações pendentes · Salvar na Nuvem" : "Alterações locais · Configure a Nuvem",
+        "pending"
+      );
+      return;
+    }
+
+    try {
+      let cloudClients = null;
+
+      if (cfg.owner && cfg.repo && cfg.token) {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.json?ref=${encodeURIComponent(cfg.branch || "main")}`;
+        const res = await fetch(apiUrl, {
+          cache: "no-store",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${cfg.token}`,
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.content) {
+            cloudClients = JSON.parse(fromBase64Utf8(data.content));
+          }
+        }
+      }
+
+      if (!cloudClients && window.location.protocol !== "file:") {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          cloudClients = await res.json();
+        }
+      }
+
+      if (Array.isArray(cloudClients)) {
+        clients = cloudClients;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+        } catch {}
+        renderAll();
+        setSaveStatus("Sincronizado com a Nuvem", "synced");
+        return;
+      }
+    } catch {
+      // Mantém cache local se estiver offline
+    }
+
+    setSaveStatus(cfg.token ? "Pronto para sincronizar" : "Modo local (configure a Nuvem)");
+  }
+
+  async function syncToGitHub({ silent = false } = {}) {
+    const cfg = loadSyncConfig();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      openSyncDialog();
+      return;
+    }
+
+    const branch = cfg.branch || "main";
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data.json`;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    };
+
+    el.btnSyncGithub.disabled = true;
+    el.btnSyncGithub.textContent = "☁️ Salvando...";
+    setSaveStatus("Enviando para o GitHub...", "pending");
+
+    try {
+      let sha;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+        cache: "no-store",
+        headers,
+      });
+      if (getRes.ok) {
+        const current = await getRes.json();
+        sha = current.sha;
+      } else if (getRes.status !== 404) {
+        throw new Error(`HTTP ${getRes.status}`);
+      }
+
+      const body = {
+        message: `Atualizar migracoes VoIP (${new Date().toLocaleString("pt-BR")})`,
+        content: toBase64Utf8(JSON.stringify(clients, null, 2) + "\n"),
+        branch,
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(body),
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${putRes.status}`);
+      }
+
+      localStorage.removeItem(DIRTY_KEY);
+      const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      setSaveStatus(`Salvo na Nuvem (${now})`, "synced");
+    } catch (err) {
+      setSaveStatus("Falha ao salvar na Nuvem", "pending");
+      if (!silent) {
+        alert(
+          `Não foi possível salvar no GitHub (${err.message}).\n\nVerifique na engrenagem (⚙️) se o Usuário, Repositório e Token (permissão Contents: Read and write) estão corretos.`
+        );
+      }
+    } finally {
+      el.btnSyncGithub.disabled = false;
+      el.btnSyncGithub.textContent = "☁️ Salvar na Nuvem";
+    }
+  }
+
+  function openSyncDialog() {
+    const cfg = loadSyncConfig();
+    el.syncOwner.value = cfg.owner || "";
+    el.syncRepo.value = cfg.repo || "CONTROLE-MIGRA-ES-YEASTAR";
+    el.syncBranch.value = cfg.branch || "main";
+    el.syncAuto.value = cfg.auto || "manual";
+    el.syncToken.value = cfg.token || "";
+    el.syncDialog.showModal();
   }
 
   function getStatusMeta(statusValue) {
@@ -788,13 +997,15 @@
         const r = dialog.getBoundingClientRect();
         return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
       };
-      let pressedOutside = false;
-      el.dialog.addEventListener("pointerdown", (e) => {
-        pressedOutside = outside(e, el.dialog);
-      });
-      el.dialog.addEventListener("pointerup", (e) => {
-        if (pressedOutside && outside(e, el.dialog)) el.dialog.close();
-      });
+      for (const dlg of [el.dialog, el.syncDialog]) {
+        let pressedOutside = false;
+        dlg.addEventListener("pointerdown", (e) => {
+          pressedOutside = outside(e, dlg);
+        });
+        dlg.addEventListener("pointerup", (e) => {
+          if (pressedOutside && outside(e, dlg)) dlg.close();
+        });
+      }
     }
   }
 
@@ -857,7 +1068,38 @@
     e.target.value = "";
   });
 
+  el.btnSyncGithub.addEventListener("click", () => syncToGitHub());
+  el.btnConfigGithub.addEventListener("click", openSyncDialog);
+  el.btnSyncCancel.addEventListener("click", () => el.syncDialog.close("cancel"));
+  el.syncDialog.addEventListener("close", () => {
+    el.syncDialog.returnValue = "";
+  });
+  el.btnSyncDisconnect.addEventListener("click", () => {
+    if (!confirm("Remover o token do GitHub deste navegador?")) return;
+    localStorage.removeItem(SYNC_CONFIG_KEY);
+    el.syncDialog.close("disconnected");
+    setSaveStatus("Desconectado da Nuvem");
+  });
+  el.syncForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cfg = {
+      owner: el.syncOwner.value.trim(),
+      repo: el.syncRepo.value.trim(),
+      branch: el.syncBranch.value.trim() || "main",
+      auto: el.syncAuto.value,
+      token: el.syncToken.value.trim(),
+    };
+    localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+    el.syncDialog.close("saved");
+    if (localStorage.getItem(DIRTY_KEY) === "1") {
+      await syncToGitHub();
+    } else {
+      await loadFromCloud();
+    }
+  });
+
   initThemeToggle();
   initDialogLightDismissFallback();
   renderAll();
+  loadFromCloud();
 })();
