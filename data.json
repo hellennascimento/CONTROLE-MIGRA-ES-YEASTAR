@@ -72,7 +72,7 @@
     "mask": "255.255.255.252",
     "gateway": "10.100.2.41",
     "ipPublic": "168.186.12.84",
-    "notes": "NECESSÁRIO INSTALAR E ANALISAR AS REGRAS DE SAÍDA DA JUMP TELECOM ANTES DE AGENDAR"
+    "notes": "Em testes chamadas de entrada - testar ddd24 saida"
   },
   {
     "id": "rituba-contabilidade",
