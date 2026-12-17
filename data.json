@@ -90,21 +90,6 @@
     "notes": ""
   },
   {
-    "id": "base-srm-10",
-    "name": "Base SRM (10 ramais)",
-    "extensions": 10,
-    "batch": "2026",
-    "deadline": "31/12/2026",
-    "status": "Não iniciado",
-    "url": "",
-    "ipPrivate": "",
-    "ipNetwork": "",
-    "mask": "",
-    "gateway": "",
-    "ipPublic": "",
-    "notes": ""
-  },
-  {
     "id": "instituto-valeria-vaz",
     "name": "Instituto Valeria Vaz",
     "extensions": 25,
