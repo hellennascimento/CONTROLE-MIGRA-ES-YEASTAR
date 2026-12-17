@@ -1,5 +1,20 @@
 [
   {
+    "id": "cli-1797544663759",
+    "name": "Gadal",
+    "extensions": 0,
+    "batch": "2026",
+    "deadline": "31/12/2026",
+    "status": "Não iniciado",
+    "url": "",
+    "ipPrivate": "",
+    "ipNetwork": "",
+    "mask": "",
+    "gateway": "",
+    "ipPublic": "",
+    "notes": ""
+  },
+  {
     "id": "ocf-contabil",
     "name": "OCF Contábil",
     "extensions": 43,
