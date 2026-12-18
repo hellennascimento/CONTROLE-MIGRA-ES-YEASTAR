@@ -91,7 +91,7 @@
   },
   {
     "id": "rituba-contabilidade",
-    "name": "Rituba Contabilidade",
+    "name": "Rtuba Contabilidade",
     "extensions": 6,
     "batch": "2026",
     "deadline": "31/12/2026",
@@ -111,13 +111,13 @@
     "batch": "2026",
     "deadline": "31/12/2026",
     "status": "Cliente migrado",
-    "url": "",
+    "url": "https://institutovaleriavaz.ras.yeastar.com/",
     "ipPrivate": "",
     "ipNetwork": "",
     "mask": "",
     "gateway": "",
     "ipPublic": "",
-    "notes": "PENDENTE"
+    "notes": "PENDENTE TELEFONES SEM ACESSO DA PLANILHA"
   },
   {
     "id": "vains",
@@ -186,7 +186,7 @@
     "batch": "2026",
     "deadline": "31/12/2026",
     "status": "Cliente migrado",
-    "url": "",
+    "url": "http://jrxcontabilidade.ras.yeastar.com/",
     "ipPrivate": "",
     "ipNetwork": "",
     "mask": "",
